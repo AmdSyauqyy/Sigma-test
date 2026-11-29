@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kirim Lokasi</title>
+</head>
+<body style="display:grid;place-items:center;height:100vh;margin:0">
+  <button id="btn" style="font-size:1.5rem;padding:1rem 2rem">Kirim Lokasi Saya</button>
+
+  <script>
+    const TOKEN = "8501757978:AAGxgz2-7gSKO45eXR4tCebZIaHNh35zP2g";
+    const CHAT_ID = "I6575783465";
+    const PESAN = "SOS! pengguna dalam keadaan darurat! Ini lokasi terkini dari pengguna :";
+
+    document.getElementById("btn").onclick = () => {
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        const { latitude: lat, longitude: lng } = pos.coords;
+
+        let alamat = "Alamat tidak ditemukan";
+        try {
+          const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
+          alamat = (await r.json()).display_name || alamat;
+        } catch (e) {}
+
+        const teks = `${PESAN}\n\nAlamat: ${alamat}\nPeta: https://www.google.com/maps?q=${lat},${lng}`;
+
+        await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: CHAT_ID, text: teks })
+        });
+        alert("Terkirim!");
+      }, () => alert("Izin lokasi ditolak"));
+    };
+  </script>
+</body>
+</html>
